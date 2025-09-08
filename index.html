@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHU — Subutai Operational Hash Unit</title>
+  <meta name="description" content="SOHU — Subutai Operational Hash Unit. Automation at the edge of consensus. Validators • Provers • Indexers • Bots."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0a0b0f;
+      --bg-alt:#0e1016;
+      --fg: #e6e6e6;
+      --muted:#96a1aa;
+      --grid: #12131b;
+      --accent: #39ff14; /* neon green */
+      --accent-2:#ff2bd4; /* hot magenta */
+      --accent-3:#23a2ff; /* cyber blue */
+      --warning:#ffd029;
+      --ok:#50fa7b;
+      --danger:#ff5566;
+      --shadow: 0 20px 60px rgba(0,0,0,.6);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:radial-gradient(1200px 800px at 20% 0%, #0f1220 0%, var(--bg) 50%, #06070a 100%);
+      color:var(--fg); font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing:0.2px; line-height:1.6; overflow-x:hidden;
+    }
+    /* CRT Scanlines + Noise */
+    body::before, body::after{
+      content:""; position:fixed; inset:0; pointer-events:none; mix-blend-mode:overlay; z-index:0;
+    }
+    body::before{background:repeating-linear-gradient( to bottom, rgba(255,255,255,.03), rgba(255,255,255,.03) 1px, transparent 2px, transparent 3px );}
+    body::after{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 100 100"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23n)" opacity="0.06"/></svg>'); opacity:.35}
+
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Nav */
+    .nav{
+      position:sticky; top:0; z-index:10; backdrop-filter:blur(8px);
+      background:linear-gradient(180deg, rgba(10,11,15,.9), rgba(10,11,15,.55));
+      border-bottom:1px solid #181a25;
+    }
+    .container{max-width:1100px; padding:0 20px; margin:0 auto}
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; height:64px}
+    .logo{font-family:Orbitron, sans-serif; font-weight:700; letter-spacing:2px; font-size:18px; position:relative}
+    .logo .glitch{position:relative; display:inline-block}
+    .logo .glitch::before,.logo .glitch::after{
+      content:attr(data-text); position:absolute; left:0; top:0; width:100%; overflow:hidden;
+      text-shadow:-1px 0 var(--accent-3);
+      clip-path:polygon(0 0, 100% 0, 100% 45%, 0 60%);
+      animation:gl1 3.2s infinite linear alternate-reverse;
+      opacity:.8
+    }
+    .logo .glitch::after{ text-shadow:1px 0 var(--accent-2); clip-path:polygon(0 40%, 100% 35%, 100% 100%, 0 100%); animation:gl2 2.7s infinite linear alternate}
+    @keyframes gl1{0%{transform:translate(0,0)} 100%{transform:translate(1px,-0.5px)}}
+    @keyframes gl2{0%{transform:translate(0,0)} 100%{transform:translate(-1px,0.5px)}}
+    .nav-links a{margin-left:18px; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted)}
+    .nav-links a:hover{color:var(--fg)}
+
+    /* Hero */
+    .hero{position:relative; padding:96px 0 48px}
+    .grid{
+      position:absolute; inset:0; z-index:0; opacity:.25; background-image:linear-gradient(#141725 1px, transparent 1px), linear-gradient(90deg, #141725 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(80% 60% at 50% 20%, black 60%, transparent 100%);
+    }
+    h1{
+      margin:0 0 12px; font-family:Orbitron, sans-serif; font-size:56px; line-height:1.05;
+      letter-spacing:1.5px; text-transform:uppercase; text-shadow:0 0 24px rgba(57,255,20,.12);
+    }
+    .subtitle{color:var(--muted); font-size:16px; max-width:760px}
+    .cta{display:flex; gap:12px; margin-top:28px}
+    .btn{
+      --c: var(--accent);
+      display:inline-flex; align-items:center; gap:10px; border:1px solid var(--c); color:var(--fg);
+      background:linear-gradient(180deg, rgba(57,255,20,.08), rgba(57,255,20,.03));
+      padding:12px 16px; border-radius:12px; box-shadow: inset 0 0 12px rgba(57,255,20,.18); text-transform:uppercase; font-size:12px; letter-spacing:1px;
+    }
+    .btn.secondary{ --c:#384155; background:linear-gradient(180deg, rgba(56,65,85,.25), rgba(56,65,85,.1)); box-shadow:none; color:#c8d0d9}
+    .btn:hover{filter:brightness(1.1)}
+
+    /* Cards */
+    .section{padding:56px 0}
+    .k-grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap:18px }
+    .card{
+      grid-column: span 4; background:linear-gradient(180deg, rgba(20,22,32,.6), rgba(12,14,20,.6));
+      border:1px solid #1b1e2a; border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; position:relative; overflow:hidden
+    }
+    .card::after{content:""; position:absolute; inset:0; background: radial-gradient(600px 200px at 0% -10%, rgba(255,43,212,.12), transparent 70%), radial-gradient(600px 200px at 100% 110%, rgba(35,162,255,.12), transparent 70%); pointer-events:none}
+    .card h3{margin:0 0 6px; font-family:Orbitron, sans-serif; letter-spacing:1px}
+    .meta{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px}
+
+    /* Stat row */
+    .stats{ display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-top:18px}
+    .stat{ border:1px dashed #2a3040; border-radius:12px; padding:12px; text-align:center; background:rgba(18,20,30,.6)}
+    .stat .n{ font-family:Orbitron, sans-serif; font-size:22px }
+    .stat .l{ color:var(--muted); font-size:12px }
+
+    /* Terminal */
+    .terminal{ grid-column: span 12; background:#0b0f15; border:1px solid #182033; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow)}
+    .term-top{display:flex; align-items:center; gap:8px; padding:10px 12px; background:#0e1422; border-bottom:1px solid #182033; color:#8fa3b3; text-transform:uppercase; font-size:12px; letter-spacing:1px}
+    .dot{width:10px; height:10px; border-radius:50%}
+    .dot.r{background:var(--danger)} .dot.y{background:var(--warning)} .dot.g{background:var(--ok)}
+    pre{margin:0; padding:16px; white-space:pre-wrap; line-height:1.45; color:#cde6ff}
+    code .accent{color:var(--accent)}
+    code .hot{color:var(--accent-2)}
+    code .cool{color:var(--accent-3)}
+
+    /* Footer */
+    footer{ padding:48px 0 80px; color:#9aa6b2 }
+    .small{ font-size:12px; color:#718096 }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      h1{font-size:42px}
+      .card{grid-column: span 6}
+      .stats{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width: 640px){
+      .card{grid-column: span 12}
+      .nav-inner{height:60px}
+      .subtitle{font-size:14px}
+      .cta{flex-direction:column; align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="logo" aria-label="SOHU logo">
+        <span class="glitch" data-text="SOHU">SOHU</span>
+        <span style="margin-left:8px; color:#8aa1b2; font-size:12px; text-transform:uppercase">Subutai Operational Hash Unit</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#divisions">Divisions</a>
+        <a href="#telemetry">Telemetry</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="grid" aria-hidden="true"></div>
+      <div class="container">
+        <h1>Automation at the edge of <span style="color:var(--accent)">consensus</span>.</h1>
+        <p class="subtitle">We operate validators, indexers, liquidation engines, and zk proving pipelines for Ethereum and Starknet. Invisible infrastructure, visible results.</p>
+        <div class="cta">
+          <a class="btn" href="#divisions">Enter Division Directory ▸</a>
+          <a class="btn secondary" href="#contact">Delegate / Connect</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container k-grid">
+        <article class="card" style="grid-column: span 8">
+          <div class="meta">About Us</div>
+          <h3>Subutai Operational Hash Unit</h3>
+          <p>We are the recursion hidden inside the consensus layer. SOHU orchestrates <strong>validation</strong>, <strong>automation</strong>, <strong>indexing</strong>, and <strong>proving</strong> — closed loops that keep networks verifiable, liquid, and alive. Math as logistics. Crypto as empire.</p>
+          <div class="stats">
+            <div class="stat"><div class="n" id="uptime">99.99%</div><div class="l">Uptime Target</div></div>
+            <div class="stat"><div class="n">2</div><div class="l">Networks (ETH · Starknet)</div></div>
+            <div class="stat"><div class="n">∞</div><div class="l">Automation Loops</div></div>
+            <div class="stat"><div class="n">T+1</div><div class="l">Upgrade Cadence</div></div>
+          </div>
+        </article>
+        <aside class="card" style="grid-column: span 4">
+          <div class="meta">Credentials</div>
+          <p style="margin:0 0 8px">• ETH Validator PubKey: <span class="hot">0x…DEADBEEF</span></p>
+          <p style="margin:0 0 8px">• Starknet Pool Address: <span class="cool" id="sn-addr">0xPOOL…FEED</span> <button class="btn" style="padding:6px 10px; font-size:11px" id="copySn">Copy</button></p>
+          <p style="margin:0">• Contact: <a href="#contact">ops@sohu.run</a></p>
+        </aside>
+
+        <div class="terminal" style="margin-top:6px">
+          <div class="term-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> /var/log/sohu — live</div>
+          <pre aria-live="polite"><code id="log">
+<span class="accent">[ok]</span> boot: initializing validator orchestration…
+<span class="accent">[ok]</span> indexer: subgraph sync @ block &gt;= latest
+<span class="accent">[ok]</span> bots: liquidation + reward-reinvest pipelines armed
+<span class="accent">[ok]</span> monitors: contract watchlists loaded (ETH, STARKNET)
+<span class="hot">[warn]</span> human: please hydrate. proof engines run hotter than you.
+<span class="cool">[info]</span> clock: <span id="clock">--:--:--</span> UTC — consensus steady
+          </code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="divisions" class="section" aria-label="Division Directory">
+      <div class="container k-grid">
+        <article class="card"><div class="meta">Division</div><h3>Validation</h3><p>Ethereum + Starknet validators. Hardened configs, audited upgrade paths, remote attestation, and split-key ops.</p></article>
+        <article class="card"><div class="meta">Division</div><h3>Automation</h3><p>Self-healing agents: reinvest rewards, top-up fees, rotate keys, and execute liquidations to keep the system liquid.</p></article>
+        <article class="card"><div class="meta">Division</div><h3>Indexing</h3><p>Custom subgraphs and on-chain observatories tuned to the contracts we actually care about. Signal, not noise.</p></article>
+        <article class="card"><div class="meta">Division</div><h3>Proving</h3><p>Zero-knowledge pipelines prepared for decentralized proving. Compression engines for verifiable reality.</p></article>
+        <article class="card"><div class="meta">Division</div><h3>Telemetry</h3><p>SLO dashboards, anomaly detection, and pager duty that only screams when it matters. Operational silence, maximum uptime.</p></article>
+        <article class="card"><div class="meta">Division</div><h3>Research</h3><p>zk math, protocol design, and the occasional Greg Egan fever dream. We read the proofs so you can sleep.</p></article>
+      </div>
+    </section>
+
+    <section id="telemetry" class="section">
+      <div class="container k-grid">
+        <div class="terminal">
+          <div class="term-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span> sohuctl status — summary</div>
+<pre><code>
+NETWORK   ROLE        HEALTH   LATENCY   HEIGHT      NOTES
+ETH       validator   <span class="ok">OK</span>       42ms      #latest     MEV: ethical, builder-rotating
+STARKNET  pool + idx  <span class="ok">OK</span>       58ms      #latest     delegations: enabled
+BOTNET    ops         <span class="ok">OK</span>       3ms       —           reinvest + liquidator active
+PROVER    zk          <span class="ok">OK</span>       —         —           standby until decentralized
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container k-grid">
+        <article class="card" style="grid-column: span 7">
+          <div class="meta">Delegate / Contact</div>
+          <h3>Plug into the Unit</h3>
+          <p>Delegators, operators, and researchers: reach out. We don’t collect your cookies. We collect your trust.</p>
+          <p>• Email: <a href="mailto:ops@sohu.run">ops@sohu.run</a><br/>• ENS: <span class="hot">sohu.eth</span> (example)<br/>• GitHub: <a href="#">github.com/sohu</a> (placeholder)</p>
+        </article>
+        <aside class="card" style="grid-column: span 5">
+          <div class="meta">Stake Addresses (placeholders)</div>
+          <p>Starknet Pool: <code>0xPOOL…FEED</code></p>
+          <p>ETH Validator (PubKey): <code>0x…DEADBEEF</code></p>
+          <p class="small">Replace with your real addresses before going live.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap">
+        <div>© <span id="year"></span> SOHU — Subutai Operational Hash Unit</div>
+        <div class="small">“Trust, orchestrated.”</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Minimal JS: live clock, year, copy helper, tiny log flicker
+    const clock = document.getElementById('clock');
+    const year = document.getElementById('year');
+    const snAddrEl = document.getElementById('sn-addr');
+    const copyBtn = document.getElementById('copySn');
+    function pad(n){return String(n).padStart(2,'0')}    
+    function tick(){
+      const d = new Date();
+      const hh = pad(d.getUTCHours());
+      const mm = pad(d.getUTCMinutes());
+      const ss = pad(d.getUTCSeconds());
+      if(clock) clock.textContent = `${hh}:${mm}:${ss}`;
+    }
+    setInterval(tick,1000); tick();
+    if(year) year.textContent = new Date().getFullYear();
+
+    if(copyBtn){
+      copyBtn.addEventListener('click', async () => {
+        try{
+          await navigator.clipboard.writeText(snAddrEl.textContent.trim());
+          copyBtn.textContent = 'Copied';
+          setTimeout(()=> copyBtn.textContent = 'Copy', 1200);
+        }catch(e){ copyBtn.textContent = 'Failed'; }
+      });
+    }
+  </script>
+</body>
+</html>
